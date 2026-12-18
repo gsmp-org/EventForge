@@ -1,0 +1,17 @@
+# Maven
+target/
+
+# Dane lokalne pluginu (baza SQLite, zapisane strefy – tworzy się na serwerze)
+data/
+zones.yml
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+.settings/
+
+# System
+.DS_Store

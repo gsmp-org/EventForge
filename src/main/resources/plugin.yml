@@ -1,0 +1,32 @@
+name: EventForge
+version: 1.0.0
+main: pl.gsmp.eventforge.EventForgePlugin
+api-version: '26.2'
+folia-supported: true
+softdepend: [Vault]
+authors: [GSMP]
+description: Customowe eventy SMP (wojny krajów, King of the Hill, polowanie na bossa) z rankingiem, nagrodami i API.
+
+commands:
+  event:
+    description: Informacje o evencie, ranking, dołączanie i odbiór nagród.
+    usage: /event [info|top|join|leave|rewards]
+    aliases: [evt]
+    permission: eventforge.use
+  eventadmin:
+    description: Zarządzanie eventami i strefami.
+    usage: /eventadmin <start|stop|createzone|connect|list|reload>
+    aliases: [evadmin, eadmin]
+    permission: eventforge.admin
+  lang:
+    description: Zmiana języka wiadomości pluginu (pl/en).
+    usage: /lang <pl|en|auto>
+    permission: eventforge.use
+
+permissions:
+  eventforge.use:
+    description: Podstawowe komendy gracza.
+    default: true
+  eventforge.admin:
+    description: Administracja eventami.
+    default: op

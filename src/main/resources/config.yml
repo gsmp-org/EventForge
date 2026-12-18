@@ -1,0 +1,50 @@
+# ============================================================
+#  EventForge – konfiguracja główna
+#  Szablony eventów są w events.yml, języki w lang/lang_*.yml.
+#  Zmiany w sekcji "storage" wymagają restartu serwera.
+# ============================================================
+
+# Unikalny identyfikator tego serwera. Ważny w trybie wielu serwerów (SHARED_SERVER):
+# zapisy wyników i nagród są w jednej bazie MySQL, a rekordy są opisane tym ID.
+server-id: "smp-main"
+
+# Język domyślny (fallback) – używany, gdy klient gracza nie ma pl/en.
+default-language: "pl"
+
+# Świat, do którego trafia gracz, który po restarcie / zakończeniu eventu
+# znalazł się na zamkniętym świecie eventu (world_event_*).
+fallback-world: "world"
+
+storage:
+  # sqlite – plik lokalny (jeden serwer) | mysql – wspólna baza (wiele serwerów)
+  type: sqlite
+  sqlite-file: "data/eventforge.db"
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "eventforge"
+    username: "eventforge"
+    password: "change-me"
+    # Dodatkowe parametry JDBC, zaczynające się od '?'
+    params: "?useSSL=false&characterEncoding=utf8&serverTimezone=UTC&allowPublicKeyRetrieval=true"
+  # Liczba połączeń / wątków zapisu do bazy (dla SQLite zawsze 1 połączenie).
+  pool-size: 8
+  # Co ile sekund punkty z pamięci są zapisywane w tle do bazy (write-behind).
+  flush-interval-seconds: 5
+
+economy:
+  # Nazwa waluty wyświetlana w komunikatach. Wypłaty idą przez Vault (np. EssentialsX / CMI).
+  currency-name: "G$"
+
+scoring:
+  # team  – grupowanie graczy (kraje) po drużynie z Scoreboard (team name = kraj)
+  # none  – brak grupowania: punkty tylko indywidualne
+  country-provider: "team"
+
+zones:
+  # Domyślny promień (w blokach) dla /eventadmin createzone <nazwa>
+  default-radius: 100
+
+bungee:
+  # Kanał "BungeeCord" – przenoszenie graczy między serwerami (/eventadmin connect <serwer>)
+  enabled: false

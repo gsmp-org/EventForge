@@ -1,0 +1,173 @@
+# ============================================================
+#  EventForge – szablony eventów
+#
+#  type:
+#    WAR                – punkty za zabójstwa (indywidualnie + dla kraju/grupy)
+#    KING_OF_THE_HILL   – punkty za utrzymanie strefy (tylko gdy w strefie jest jedna grupa)
+#    BOSS_HUNT          – boss zespawnowany w środku strefy + punkty za zabójstwa
+#    ANARCHY            – globalne PvP, punkty za zabójstwa, brak grupowania
+#
+#  mode:
+#    WORLD_CLONE    – kopia świata (world_event_<id>) z template-world; po evencie świat jest usuwany
+#                     (główny świat i budowle graczy pozostają nietknięte)
+#    LIVE_ZONE      – wycinek (strefa) na żywo w głównym świecie; blokady bloków wg rules.allow-block-break
+#    SHARED_SERVER  – jak LIVE_ZONE, ale na dedykowanym pod-serwerze mapy SMP; wyniki i nagrody
+#                     w wspólnej bazie MySQL (storage.type: mysql), nagrody czekają na każdym serwerze
+#
+#  schedule: lista godzin HH:mm (strefa czasowa serwera), o których event startuje automatycznie
+#  rewards.players / groups: ranks "1" lub zakres "2-3"; player-thresholds: nagroda za próg punktów
+#  Typy nagród: MONEY (Vault), TOKENS, RANKING_POINTS, COMMAND (%player% = nick)
+# ============================================================
+
+templates:
+
+  war_countries:
+    display-name: "<red><bold>Wojna Krajów</bold></red>"
+    type: WAR
+    mode: WORLD_CLONE
+    duration-seconds: 1800
+    schedule: ["20:00"]
+    world:
+      template-world: "smp_template"   # kopiowany do world_event_<id>
+      zone: "arena_center"             # opcjonalnie – bez tego cały świat jest areną
+      spawn: { x: 0.5, y: 80, z: 0.5 }
+    rules:
+      ignore-territory-borders: true   # inne pluginy mogą to odczytać przez EventForgeAPI
+      global-pvp: true
+      allow-block-break: true
+      restore-blocks: false            # w WORLD_CLONE nie ma potrzeby przywracania
+      keep-inventory: true
+    scoring:
+      kill-points: 10
+      hold-points-per-second: 0
+      boss-points: 0
+      collect-points: 0
+      collect-material: ""
+    rewards:
+      players:
+        - ranks: "1"
+          entries:
+            - { type: MONEY, amount: 5000 }
+            - { type: TOKENS, amount: 25 }
+            - { type: COMMAND, command: "lp user %player% parent add event-champion" }
+        - ranks: "2-3"
+          entries:
+            - { type: MONEY, amount: 2000 }
+            - { type: TOKENS, amount: 10 }
+      player-thresholds:
+        - points: 100
+          entries:
+            - { type: RANKING_POINTS, amount: 15 }
+      groups:
+        - ranks: "1"
+          entries:
+            - { type: MONEY, amount: 3000 }
+            - { type: RANKING_POINTS, amount: 50 }
+
+  king_of_the_hill:
+    display-name: "<gold><bold>Przejmowanie Punktów</bold></gold>"
+    type: KING_OF_THE_HILL
+    mode: LIVE_ZONE
+    duration-seconds: 900
+    schedule: ["18:00", "22:00"]
+    world:
+      template-world: "world"
+      zone: "hill"                     # LIVE_ZONE wymaga strefy (/eventadmin createzone hill 12)
+      spawn: { x: 0.5, y: 80, z: 0.5 }
+    rules:
+      ignore-territory-borders: true
+      global-pvp: true
+      allow-block-break: false         # blokada griefu w strefie
+      restore-blocks: true
+      keep-inventory: false
+    scoring:
+      kill-points: 5
+      hold-points-per-second: 2
+      boss-points: 0
+      collect-points: 0
+      collect-material: ""
+    rewards:
+      players:
+        - ranks: "1"
+          entries:
+            - { type: TOKENS, amount: 15 }
+            - { type: MONEY, amount: 1500 }
+      player-thresholds: []
+      groups:
+        - ranks: "1"
+          entries:
+            - { type: MONEY, amount: 1000 }
+
+  boss_hunt:
+    display-name: "<dark_purple><bold>Polowanie na Bossa</bold></dark_purple>"
+    type: BOSS_HUNT
+    mode: SHARED_SERVER                # uruchamiane na pod-serwerze eventowym (storage: mysql)
+    duration-seconds: 1200
+    schedule: []                       # tylko ręczny start: /eventadmin start boss_hunt
+    world:
+      template-world: "world"
+      zone: "boss_arena"
+      spawn: { x: 0.5, y: 70, z: 0.5 }
+    boss:
+      entity: WITHER_SKELETON
+      name: "<dark_red><bold>Strażnik Kopalni</bold></dark_red>"
+    rules:
+      ignore-territory-borders: false
+      global-pvp: false
+      allow-block-break: false
+      restore-blocks: true
+      keep-inventory: true
+    scoring:
+      kill-points: 3
+      hold-points-per-second: 0
+      boss-points: 300
+      collect-points: 5
+      collect-material: "DIAMOND"
+    rewards:
+      players:
+        - ranks: "1"
+          entries:
+            - { type: TOKENS, amount: 40 }
+            - { type: MONEY, amount: 4000 }
+        - ranks: "2-5"
+          entries:
+            - { type: TOKENS, amount: 10 }
+      player-thresholds:
+        - points: 200
+          entries:
+            - { type: RANKING_POINTS, amount: 10 }
+      groups: []
+
+  anarchy_continent:
+    display-name: "<dark_red><bold>Anarchia na Kontynencie</bold></dark_red>"
+    type: ANARCHY
+    mode: LIVE_ZONE
+    duration-seconds: 1800
+    schedule: ["21:00"]
+    world:
+      template-world: "world"
+      zone: "continent"
+      spawn: { x: 0.5, y: 80, z: 0.5 }
+    rules:
+      ignore-territory-borders: true
+      global-pvp: true
+      allow-block-break: true
+      restore-blocks: true
+      keep-inventory: false
+    scoring:
+      kill-points: 15
+      hold-points-per-second: 0
+      boss-points: 0
+      collect-points: 0
+      collect-material: ""
+    rewards:
+      players:
+        - ranks: "1"
+          entries:
+            - { type: MONEY, amount: 2500 }
+            - { type: TOKENS, amount: 20 }
+      player-thresholds:
+        - points: 150
+          entries:
+            - { type: TOKENS, amount: 5 }
+      groups: []
